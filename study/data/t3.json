@@ -1,0 +1,579 @@
+{
+ "domain": "T3",
+ "title": "Scheduling and Dag runs",
+ "weight": 25,
+ "questions": [
+  {
+   "id": "T3-Q01",
+   "objective": "Schedule values",
+   "type": "single",
+   "q": "What is the default value of `schedule` in Airflow 3?",
+   "options": [
+    "`@daily`",
+    "`timedelta(days=1)`",
+    "`None`",
+    "`@once`"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "Without `schedule` a Dag runs only when it is triggered. One day was the default in Airflow 2, and `@once` or `@daily` must be written explicitly.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+  },
+  {
+   "id": "T3-Q02",
+   "objective": "Schedule values",
+   "type": "multi",
+   "q": "Which values are valid for `schedule`? (Select 3)",
+   "options": [
+    "`\"0 6 * * *\"`",
+    "`timedelta(hours=4)`",
+    "`60`",
+    "`[Asset(\"orders\")]`",
+    "`datetime(2026, 1, 1)`"
+   ],
+   "answer": [
+    0,
+    1,
+    3
+   ],
+   "explanation": "Cron strings, `timedelta` objects, assets, timetables and `None` are accepted. A plain number is rejected as an invalid schedule, and a single `datetime` is a point in time that belongs to `start_date`.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+  },
+  {
+   "id": "T3-Q03",
+   "objective": "Cron",
+   "type": "single",
+   "q": "Which expression runs at 14:30 every day?",
+   "options": [
+    "`14 30 * * *`",
+    "`* 14 * * *`",
+    "`30 14 * * *`",
+    "`30 2 * * *`"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "The order is minute, then hour. `14 30` uses the invalid hour 30, `* 14` runs every minute from 14:00 to 14:59, and `30 2` is 02:30.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/cron.html"
+  },
+  {
+   "id": "T3-Q04",
+   "objective": "Cron",
+   "type": "single",
+   "q": "How often does `* 6 * * *` run?",
+   "options": [
+    "Once a day at 06:00",
+    "60 times a day, between 06:00 and 06:59",
+    "Every 6 hours",
+    "Every 6 minutes"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "The minute field is `*`, so every minute of hour 6 matches. Once a day is `0 6 * * *`, every 6 hours `0 */6 * * *`, and every 6 minutes `*/6 * * * *`.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/cron.html"
+  },
+  {
+   "id": "T3-Q05",
+   "objective": "Cron",
+   "type": "single",
+   "q": "Which expression runs every 2 hours from Monday to Friday, on the hour?",
+   "options": [
+    "`0 */2 * * 1-5`",
+    "`*/2 * * * 1-5`",
+    "`0 2 * * 1-5`",
+    "`0 */2 1-5 * *`"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "Minute 0, every second hour, weekdays 1 to 5. `*/2` in the first field means every 2 minutes, `0 2` is once a day at 02:00, and `1-5` in the third field means days 1 to 5 of the month.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/cron.html"
+  },
+  {
+   "id": "T3-Q06",
+   "objective": "Cron",
+   "type": "single",
+   "q": "When does `@weekly` run?",
+   "options": [
+    "Monday at 00:00",
+    "Seven days after the last run",
+    "Friday at 23:59",
+    "Sunday at 00:00"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "`@weekly` equals `0 0 * * 0`, and 0 is Sunday. A distance of seven days would be `timedelta(days=7)`; Monday would need `0 0 * * 1`.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/cron.html"
+  },
+  {
+   "id": "T3-Q07",
+   "objective": "Cron",
+   "type": "single",
+   "q": "Which expression means 08:00 on the first day of every month?",
+   "options": [
+    "`0 8 * 1 *`",
+    "`0 8 1 * *`",
+    "`8 0 1 * *`",
+    "`0 8 * * 1`"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Fields: minute 0, hour 8, day of month 1. The version with 1 in the fourth field runs every day in January, `8 0` is 00:08, and 1 in the last field means every Monday.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/cron.html"
+  },
+  {
+   "id": "T3-Q08",
+   "objective": "Catchup",
+   "type": "single",
+   "q": "What is the default of `catchup` in Airflow 3?",
+   "options": [
+    "`False`",
+    "`True`",
+    "`True`, but only for cron schedules",
+    "It must always be set explicitly"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "`[scheduler] catchup_by_default` is `False`. Airflow 2 used `True`, so older material differs. The default does not depend on the schedule type and the parameter is optional.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/installation/upgrading_to_airflow3.html"
+  },
+  {
+   "id": "T3-Q09",
+   "objective": "Catchup",
+   "type": "single",
+   "q": "What does `catchup=True` do?",
+   "options": [
+    "Repeats failed tasks until they succeed",
+    "Creates runs for all missed schedule dates since `start_date`",
+    "Runs only the latest missed date",
+    "Shortens the interval until the Dag is on time"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "The scheduler creates one run per missed tick. Repeating failures is the job of retries, only the latest date is the behaviour with `False`, and the schedule itself never changes.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html"
+  },
+  {
+   "id": "T3-Q10",
+   "objective": "Counting runs",
+   "type": "single",
+   "q": "The Dag is unpaused for the first time on 10 March at 15:00 UTC. How many scheduled runs are created right away in Airflow 3 with default settings?\n```python\nDAG(\"a\", schedule=\"@daily\", start_date=datetime(2026, 3, 1), catchup=True)\n```",
+   "options": [
+    "1",
+    "9",
+    "10",
+    "11"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "Ticks at midnight from 1 March to 10 March, both included: 10. Nine is the count with Airflow 2 intervals, where the period of 10 March is not finished. One is the result with `catchup=False`, and the tick of 11 March is in the future.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html"
+  },
+  {
+   "id": "T3-Q11",
+   "objective": "Counting runs",
+   "type": "single",
+   "q": "The Dag is unpaused for the first time on 10 March at 15:00 UTC. How many scheduled runs are created right away?\n```python\nDAG(\"b\", schedule=\"@daily\", start_date=datetime(2026, 3, 1))\n```",
+   "options": [
+    "0",
+    "1",
+    "9",
+    "10"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "`catchup` defaults to `False`, so only the latest tick, 10 March 00:00, gets a run. It is not 0, because a tick has already passed. Nine or ten runs would need `catchup=True`.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html"
+  },
+  {
+   "id": "T3-Q12",
+   "objective": "Counting runs",
+   "type": "single",
+   "q": "Now is 20 May. How many runs does this Dag create in total?\n```python\nDAG(\n    \"c\",\n    schedule=\"@daily\",\n    start_date=datetime(2026, 5, 1),\n    end_date=datetime(2026, 5, 5),\n    catchup=True,\n)\n```",
+   "options": [
+    "4",
+    "5",
+    "6",
+    "20"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Both limits are included: 1, 2, 3, 4 and 5 May. Four would exclude one of the limits, six adds a tick after `end_date`, and 20 ignores `end_date`.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html"
+  },
+  {
+   "id": "T3-Q13",
+   "objective": "Counting runs",
+   "type": "single",
+   "q": "Now is 20 May and the Dag is unpaused for the first time. How many scheduled runs are created?\n```python\nDAG(\n    \"d\",\n    schedule=\"@daily\",\n    start_date=datetime(2026, 5, 1),\n    end_date=datetime(2026, 5, 5),\n    catchup=False,\n)\n```",
+   "options": [
+    "0",
+    "1",
+    "5",
+    "It fails with an import error"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "Without catchup only the latest tick would be considered, but the schedule ended on 5 May, so nothing is created. With `catchup=True` it would be five. An `end_date` in the past is valid code.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html"
+  },
+  {
+   "id": "T3-Q14",
+   "objective": "Counting runs",
+   "type": "single",
+   "q": "Unpaused for the first time today at 13:20 UTC. How many runs are created right away?\n```python\nDAG(\"e\", schedule=\"@hourly\", start_date=today_at_10, catchup=True)\n```\n`today_at_10` is a fixed value: today, 10:00 UTC.",
+   "options": [
+    "1",
+    "3",
+    "4",
+    "13"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "Ticks at 10:00, 11:00, 12:00 and 13:00. Three forgets one of the limits, one is the result without catchup, and 13 counts from midnight although `start_date` is 10:00.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html"
+  },
+  {
+   "id": "T3-Q15",
+   "objective": "Counting runs",
+   "type": "single",
+   "q": "Which logical date does the first run have?\n```python\nDAG(\n    \"f\",\n    schedule=\"0 0 * * *\",\n    start_date=datetime(2026, 6, 1, 8, 0),\n    catchup=True,\n)\n```",
+   "options": [
+    "1 June 00:00",
+    "1 June 08:00",
+    "2 June 00:00",
+    "2 June 08:00"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "The first tick at or after 1 June 08:00 is midnight on 2 June. Midnight on 1 June is before `start_date`, and 08:00 never matches the cron expression.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html"
+  },
+  {
+   "id": "T3-Q16",
+   "objective": "Counting runs",
+   "type": "single",
+   "q": "How many scheduled runs exist one hour after unpausing at 09:30 UTC?\n```python\nDAG(\"g\", schedule=\"@daily\")\n```",
+   "options": [
+    "0",
+    "1",
+    "24",
+    "One for each day since the installation"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "Without `start_date` there is no past to run: the first run comes at the next midnight. One immediate run would need a `start_date` before the last tick, and no value here leads to hourly runs or to history.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html"
+  },
+  {
+   "id": "T3-Q17",
+   "objective": "Counting runs",
+   "type": "single",
+   "q": "A Dag has `schedule=\"@once\"` and `start_date` in the past. It is unpaused and stays active for a week. How many scheduled runs are there?",
+   "options": [
+    "0",
+    "1",
+    "7",
+    "8"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "`@once` creates exactly one scheduled run. Zero is the result of `None`, and the daily counts would need `@daily`.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/cron.html"
+  },
+  {
+   "id": "T3-Q18",
+   "objective": "Counting runs",
+   "type": "single",
+   "q": "Today is 10 March, 15:00 UTC. A Dag with `start_date` 1 March, `catchup=True` and `CronDataIntervalTimetable(\"@daily\", timezone=\"UTC\")` is unpaused. How many runs are created right away?",
+   "options": [
+    "1",
+    "9",
+    "10",
+    "11"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "With data intervals a run starts after its period ends. The periods of 1 to 9 March are finished, the one of 10 March is still open. Ten is the count for the default trigger timetable; one would be the count without catchup.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/timetable.html"
+  },
+  {
+   "id": "T3-Q19",
+   "objective": "Logical date",
+   "type": "single",
+   "q": "A Dag with `schedule=\"@daily\"` runs at 2 January 00:00 in Airflow 3 with default settings. What is its `logical_date`?",
+   "options": [
+    "1 January 00:00",
+    "2 January 00:00",
+    "1 January 23:59",
+    "3 January 00:00"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "The default `CronTriggerTimetable` uses the trigger time itself. 1 January is the answer for Airflow 2 or `create_cron_data_intervals=True`, where the date marks the start of the finished interval. The other two values are not used by any timetable.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/installation/upgrading_to_airflow3.html"
+  },
+  {
+   "id": "T3-Q20",
+   "objective": "Logical date",
+   "type": "single",
+   "q": "Which context key replaced `execution_date` in Airflow 3?",
+   "options": [
+    "`start_date`",
+    "`run_date`",
+    "`logical_date`",
+    "`next_ds`"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "`execution_date` was removed and `logical_date` is used instead. `start_date` is a different concept, `run_date` does not exist, and `next_ds` was removed as well.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/installation/upgrading_to_airflow3.html"
+  },
+  {
+   "id": "T3-Q21",
+   "objective": "Start date",
+   "type": "single",
+   "q": "What does the `start_date` of a Dag define?",
+   "options": [
+    "The time when the Dag file was deployed",
+    "The time when the first task physically started",
+    "The time when the Dag is unpaused automatically",
+    "The earliest date for which scheduled runs are created"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "It limits the schedule. The physical start is recorded on the run and the task instance, deployment time is not a Dag parameter, and unpausing is a separate action.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/faq.html"
+  },
+  {
+   "id": "T3-Q22",
+   "objective": "Start date",
+   "type": "single",
+   "q": "What happens with `DAG(\"x\", schedule=\"@daily\", catchup=True)` and no `start_date`?",
+   "options": [
+    "Runs are created since 1 January 1970",
+    "The Dag fails to import",
+    "It behaves like `catchup=False`",
+    "Today's date is used as the start"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Airflow raises `ValueError`: `start_date` is required when `catchup=True`. No default date is invented and the setting is not ignored.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+  },
+  {
+   "id": "T3-Q23",
+   "objective": "Start date",
+   "type": "single",
+   "q": "Why is `start_date=datetime.now()` a bad idea?",
+   "options": [
+    "`datetime.now()` is not allowed in Dag files",
+    "It turns on catchup",
+    "The value changes at every parse, so the schedule is unpredictable",
+    "It forces the Dag to run every second"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "The file is parsed again and again and the start keeps moving. The code is legal Python, it does not touch catchup, and the schedule still comes from `schedule`.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/faq.html"
+  },
+  {
+   "id": "T3-Q24",
+   "objective": "Backfill",
+   "type": "single",
+   "q": "A Dag has `catchup=False`. You need runs for 1 to 7 February. What do you do?",
+   "options": [
+    "It is impossible with `catchup=False`",
+    "Create a backfill for that range",
+    "Set `end_date` to 7 February",
+    "Clear the latest run seven times"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "A backfill works independently of `catchup`. `end_date` only stops the schedule, and clearing repeats an existing run instead of creating runs for other dates.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/backfill.html"
+  },
+  {
+   "id": "T3-Q25",
+   "objective": "Backfill",
+   "type": "single",
+   "q": "Which command creates a backfill in Airflow 3?",
+   "options": [
+    "`airflow dags backfill -s 2026-01-01 -e 2026-01-05 my_dag`",
+    "`airflow dags catchup my_dag`",
+    "`airflow backfill create --dag-id my_dag --from-date 2026-01-01 --to-date 2026-01-05`",
+    "`airflow db backfill my_dag`"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "`airflow dags backfill` was the Airflow 2 command and was removed. The other two commands do not exist.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/backfill.html"
+  },
+  {
+   "id": "T3-Q26",
+   "objective": "Backfill",
+   "type": "single",
+   "q": "A daily Dag has no runs yet. A backfill from 1 January to 5 January is created with default options. How many runs does it create?",
+   "options": [
+    "3",
+    "4",
+    "5",
+    "1"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "Both ends are included, which gives five dates. Existing runs would be left alone by default, but there are none here.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/backfill.html"
+  },
+  {
+   "id": "T3-Q27",
+   "objective": "Run states",
+   "type": "single",
+   "q": "`max_active_runs=1` and the previous run is still running when the next one is due. What happens?",
+   "options": [
+    "The running run is stopped",
+    "The new run waits until the first one finishes",
+    "Both runs share the same tasks",
+    "The new date is lost"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "The limit only delays the new run. Airflow does not stop active runs, does not merge them and does not drop the date for this reason.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html"
+  },
+  {
+   "id": "T3-Q28",
+   "objective": "Counting runs",
+   "type": "multi",
+   "q": "Which Dags create **no** scheduled run right after they are unpaused for the first time today at 12:00 UTC? (Select 2)",
+   "options": [
+    "`schedule=None`, `start_date` last week",
+    "`schedule=\"@daily\"`, `start_date` last week",
+    "`schedule=\"@daily\"`, `start_date` next week",
+    "`schedule=\"@once\"`, `start_date` last week"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "`None` means no schedule at all, and nothing is scheduled before a future `start_date`. The daily Dag with a past start creates one run for the last midnight, and `@once` creates its single run.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html"
+  }
+ ],
+ "flashcards": [
+  {
+   "id": "T3-F01",
+   "objective": "Schedule values",
+   "front": "Default `schedule`, `start_date`, `catchup` in Airflow 3",
+   "back": "`None`, `None`, `False`"
+  },
+  {
+   "id": "T3-F02",
+   "objective": "Schedule values",
+   "front": "Five kinds of `schedule` values",
+   "back": "Cron or preset, `timedelta`, asset(s), timetable object, `None`"
+  },
+  {
+   "id": "T3-F03",
+   "objective": "Cron",
+   "front": "Order of the cron fields",
+   "back": "minute, hour, day of month, month, day of week (0 = Sunday)"
+  },
+  {
+   "id": "T3-F04",
+   "objective": "Cron",
+   "front": "`@daily`, `@hourly`, `@weekly`, `@monthly` as cron",
+   "back": "`0 0 * * *`, `0 * * * *`, `0 0 * * 0`, `0 0 1 * *`"
+  },
+  {
+   "id": "T3-F05",
+   "objective": "Cron",
+   "front": "`*/15 8-9 * * *`",
+   "back": "Every 15 minutes from 08:00 to 09:45"
+  },
+  {
+   "id": "T3-F06",
+   "objective": "Cron",
+   "front": "Both day of month and day of week are set",
+   "back": "Cron uses **OR**: `0 0 1 * 1` = the 1st and also every Monday."
+  },
+  {
+   "id": "T3-F07",
+   "objective": "Counting runs",
+   "front": "Method for counting runs after the first unpause",
+   "back": "List ticks from `start_date` to `end_date` or now, both included. `catchup=True` → all. `False` → only the latest."
+  },
+  {
+   "id": "T3-F08",
+   "objective": "Counting runs",
+   "front": "`catchup=False`, past `start_date`, first unpause",
+   "back": "One run, for the latest tick. Zero if `end_date` has already passed."
+  },
+  {
+   "id": "T3-F09",
+   "objective": "Counting runs",
+   "front": "`start_date` 06:00, schedule `@daily`",
+   "back": "The first run is on the **next** day at midnight."
+  },
+  {
+   "id": "T3-F10",
+   "objective": "Logical date",
+   "front": "Run on 2 January 00:00, `@daily`: logical date in Airflow 3 and 2",
+   "back": "Airflow 3: 2 January. Airflow 2: 1 January."
+  },
+  {
+   "id": "T3-F11",
+   "objective": "Logical date",
+   "front": "`CronTriggerTimetable` versus `CronDataIntervalTimetable`",
+   "back": "Trigger (Airflow 3 default): runs at the tick, zero-width interval. Data interval (Airflow 2 style): runs after the period ends."
+  },
+  {
+   "id": "T3-F12",
+   "objective": "Backfill",
+   "front": "Backfill command and included dates",
+   "back": "`airflow backfill create --dag-id X --from-date A --to-date B`. Both dates are included."
+  },
+  {
+   "id": "T3-F13",
+   "objective": "Backfill",
+   "front": "Values of `--reprocess-behavior`",
+   "back": "`none` (default, only missing), `failed`, `completed`"
+  },
+  {
+   "id": "T3-F14",
+   "objective": "Backfill",
+   "front": "Does `catchup=False` block a backfill?",
+   "back": "No. They are independent."
+  },
+  {
+   "id": "T3-F15",
+   "objective": "Start date",
+   "front": "When is `start_date` required?",
+   "back": "With `catchup=True`. Without it the import fails."
+  }
+ ]
+}

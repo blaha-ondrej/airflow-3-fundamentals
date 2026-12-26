@@ -1,0 +1,434 @@
+{
+ "domain": "T4",
+ "title": "UI, CLI and debugging",
+ "weight": 16,
+ "questions": [
+  {
+   "id": "T4-Q01",
+   "objective": "UI",
+   "type": "single",
+   "q": "Which view shows most directly that one task has failed in many of the last runs?",
+   "options": [
+    "Gantt",
+    "Code",
+    "Grid",
+    "Graph"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "The grid shows runs as columns and tasks as rows, so a repeated failure is a visible row. Gantt shows durations in one run, Graph shows the structure, and Code shows the source.",
+   "source": "https://www.astronomer.io/docs/learn/airflow-ui"
+  },
+  {
+   "id": "T4-Q02",
+   "objective": "UI",
+   "type": "single",
+   "q": "You want to find the slowest task in one run and see which tasks overlapped. Which view helps most?",
+   "options": [
+    "Gantt",
+    "Calendar",
+    "Graph",
+    "Audit log"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "Gantt draws task durations on a time axis. Calendar summarises runs per day, Graph shows dependencies, and the audit log lists user actions.",
+   "source": "https://www.astronomer.io/docs/learn/airflow-ui"
+  },
+  {
+   "id": "T4-Q03",
+   "objective": "UI",
+   "type": "multi",
+   "q": "Which views from Airflow 2 study material do **not** exist in Airflow 3? (Select 2)",
+   "options": [
+    "Tree",
+    "Grid",
+    "Landing times",
+    "Graph",
+    "Calendar"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "Tree was replaced by Grid, and Landing times is gone. Grid, Graph and Calendar are still available in Airflow 3.",
+   "source": "https://www.astronomer.io/docs/learn/airflow-ui"
+  },
+  {
+   "id": "T4-Q04",
+   "objective": "UI",
+   "type": "single",
+   "q": "You want to check what a Jinja expression in a finished task became. Where do you look?",
+   "options": [
+    "Admin → Variables",
+    "Rendered Templates of the task instance",
+    "The Code tab",
+    "The Calendar tab"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Rendered Templates shows the values after templating. The Code tab shows the unrendered source, Variables shows only stored values, and Calendar shows run history.",
+   "source": "https://www.astronomer.io/docs/learn/airflow-ui"
+  },
+  {
+   "id": "T4-Q05",
+   "objective": "UI",
+   "type": "single",
+   "q": "You delete a Dag in the UI but its file stays in the Dags folder. What happens?",
+   "options": [
+    "The file is deleted too",
+    "The Dag is blocked permanently",
+    "The Dag appears again after the next parse, without its history",
+    "Nothing, the deletion is refused"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "Deleting removes metadata from the database. The Dag processor then finds the file and registers the Dag again. Airflow neither deletes files nor blocks the ID.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+  },
+  {
+   "id": "T4-Q06",
+   "objective": "UI",
+   "type": "single",
+   "q": "You add a **new** Dag file. How long can it take until it appears with default configuration?",
+   "options": [
+    "Up to about 5 minutes",
+    "At most 30 seconds",
+    "Until Airflow is restarted",
+    "Up to 1 hour"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "`[dag_processor] refresh_interval` is 300 seconds. 30 seconds is `min_file_process_interval`, which applies to files that are already known. A restart is not needed. Airflow 2 called the first setting `dag_dir_list_interval`.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/configurations-ref.html"
+  },
+  {
+   "id": "T4-Q07",
+   "objective": "UI",
+   "type": "single",
+   "q": "A newly deployed Dag with a valid schedule is visible but never runs. What should you check first?",
+   "options": [
+    "Whether the file is larger than 1 MB",
+    "Whether the Dag has tags",
+    "Whether the browser uses UTC",
+    "Whether the Dag is still paused"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "New Dags are paused by default. File size and tags do not influence scheduling, and the browser time zone only changes the display.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/faq.html"
+  },
+  {
+   "id": "T4-Q08",
+   "objective": "CLI",
+   "type": "single",
+   "q": "Which command creates or upgrades the metadata database in Airflow 3?",
+   "options": [
+    "`airflow db init`",
+    "`airflow db migrate`",
+    "`airflow db reset`",
+    "`airflow standalone init`"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "`db migrate` creates the schema and applies upgrades. `db init` was removed in Airflow 3, `db reset` deletes existing data first, and the last command does not exist.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/cli-and-env-variables-ref.html"
+  },
+  {
+   "id": "T4-Q09",
+   "objective": "CLI",
+   "type": "single",
+   "q": "Which command shows the version, executor, paths and installed providers together?",
+   "options": [
+    "`airflow version`",
+    "`airflow config list`",
+    "`airflow info`",
+    "`airflow cheat-sheet`"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "`airflow info` summarises the environment. `version` prints only the version, `config list` prints configuration options, and `cheat-sheet` lists useful commands.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/cli-and-env-variables-ref.html"
+  },
+  {
+   "id": "T4-Q10",
+   "objective": "CLI",
+   "type": "single",
+   "q": "What does `airflow standalone` do?",
+   "options": [
+    "Starts all components for local development",
+    "Runs one task without dependencies",
+    "Builds a single executable file",
+    "Starts only the scheduler for production"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "It prepares the database and starts all components in one command, for development only. A single task is run with `tasks test`, and the other two descriptions match no such command.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/start.html"
+  },
+  {
+   "id": "T4-Q11",
+   "objective": "CLI",
+   "type": "single",
+   "q": "What is true about `airflow tasks test my_dag load 2026-01-01`?",
+   "options": [
+    "It waits until the upstream tasks succeed",
+    "It runs `load` without checking dependencies",
+    "It only prints the command without running it",
+    "It needs a running scheduler"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "The command executes one task locally and ignores upstream tasks. It really runs the code, and no scheduler is involved. A display without execution is offered by `tasks render`.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/howto/usage-cli.html"
+  },
+  {
+   "id": "T4-Q12",
+   "objective": "CLI",
+   "type": "single",
+   "q": "`load` pulls an XCom from `extract`. No run exists yet and you execute only `airflow tasks test my_dag load 2026-01-01`. What does the pull return?",
+   "options": [
+    "The value from the most recent scheduled run",
+    "`None`",
+    "The source code of `extract`",
+    "It starts `extract` first and returns its value"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "`extract` never ran for this run, so there is no XCom. The command does not start upstream tasks and does not search other runs for the value.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/howto/usage-cli.html"
+  },
+  {
+   "id": "T4-Q13",
+   "objective": "CLI",
+   "type": "multi",
+   "q": "Which commands were removed from Airflow 3? (Select 2)",
+   "options": [
+    "`airflow webserver`",
+    "`airflow dags list`",
+    "`airflow dags backfill`",
+    "`airflow variables set`",
+    "`airflow config list`"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "`webserver` was replaced by `airflow api-server` and `dags backfill` by `airflow backfill create`. The other three commands still exist.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/installation/upgrading_to_airflow3.html"
+  },
+  {
+   "id": "T4-Q14",
+   "objective": "CLI",
+   "type": "single",
+   "q": "Which command helps most when a Dag is missing from the UI?",
+   "options": [
+    "`airflow db reset`",
+    "`airflow dags next-execution`",
+    "`airflow cheat-sheet`",
+    "`airflow dags list-import-errors`"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "It prints files that could not be imported with the error. `next-execution` needs a loaded Dag, `cheat-sheet` lists commands, and `db reset` would destroy data without fixing the file.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/cli-and-env-variables-ref.html"
+  },
+  {
+   "id": "T4-Q15",
+   "objective": "Debugging",
+   "type": "single",
+   "q": "Two files define a Dag with the same `dag_id`. What should you expect?",
+   "options": [
+    "Both Dags are shown with a number suffix",
+    "The tasks of both files are merged",
+    "Only one of them is available, and you cannot rely on which one",
+    "Airflow stops the scheduler"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "A `dag_id` must be unique. Airflow does not rename or merge Dags and keeps running. In Airflow 3.4 the losing file is also reported as an import error, while older versions gave no error.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/faq.html"
+  },
+  {
+   "id": "T4-Q16",
+   "objective": "Debugging",
+   "type": "multi",
+   "q": "A Dag file is in the folder but is neither listed nor reported as an import error. What are possible reasons? (Select 2)",
+   "options": [
+    "The file matches a pattern in `.airflowignore`",
+    "The `@dag` function is never called",
+    "The file has a syntax error",
+    "The Dag has no `start_date`"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explanation": "Ignored files are not parsed, and an uncalled decorator creates no Dag, so both stay silent. A syntax error is reported as an import error, and a missing `start_date` is allowed.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+  },
+  {
+   "id": "T4-Q17",
+   "objective": "Debugging",
+   "type": "single",
+   "q": "The UI reports `ModuleNotFoundError: No module named 'pandas'` as an import error. What is the right fix in an Astro project?",
+   "options": [
+    "Add `pandas` to `requirements.txt` and rebuild the environment",
+    "Set `catchup=False`",
+    "Increase `retries`",
+    "Add the module name to `.airflowignore`"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The package is missing in the image. Catchup and retries do not influence imports, and `.airflowignore` would only hide files from the parser.",
+   "source": "https://www.astronomer.io/docs/learn/debugging-dags"
+  },
+  {
+   "id": "T4-Q18",
+   "objective": "Debugging",
+   "type": "single",
+   "q": "Which call runs a whole Dag in one local process, so that breakpoints work in an IDE?",
+   "options": [
+    "`dag.run_all()`",
+    "`dag.test()`",
+    "`dag.debug()`",
+    "`dag.trigger()`"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "`dag.test()` executes one Dag run in a single process. The other methods are not part of the Dag interface.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/debug.html"
+  },
+  {
+   "id": "T4-Q19",
+   "objective": "Debugging",
+   "type": "multi",
+   "q": "Find the mistakes that prevent this file from loading in Airflow 3.\n```python\nfrom airflow.sdk import DAG\nfrom airflow.providers.standard.operators.bash import BashOperator\n\nwith DAG(dag_id=\"etl\", schedule_interval=\"@daily\"):\n    a = BashOperator(task_id=\"run\", bash_command=\"echo 1\")\n    b = BashOperator(task_id=\"run\", bash_command=\"echo 2\")\n    a >> b\n``` (Select 2)",
+   "options": [
+    "`schedule_interval` does not exist",
+    "`BashOperator` is imported from a wrong path",
+    "Two tasks have the same `task_id`",
+    "`start_date` is missing",
+    "`with DAG(...)` needs `as dag`"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "Use `schedule`, and give every task a unique ID. The import path is the current one, `start_date` is optional, and `as dag` is needed only if you use the variable.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+  },
+  {
+   "id": "T4-Q20",
+   "objective": "Debugging",
+   "type": "single",
+   "q": "A task failed because of a temporary network error. The cause is gone. How do you run it again in the same Dag run?",
+   "options": [
+    "Delete the Dag",
+    "Mark the task as success",
+    "Clear the task instance",
+    "Pause and unpause the Dag"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "Clearing resets the task and lets the scheduler run it again. Marking success only changes the state without running code, pausing affects new scheduled runs, and deleting removes the history.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html"
+  }
+ ],
+ "flashcards": [
+  {
+   "id": "T4-F01",
+   "objective": "UI",
+   "front": "Grid, Graph, Gantt, Calendar: one use each",
+   "back": "Grid: history of runs and tasks. Graph: dependencies. Gantt: duration and overlap in one run. Calendar: pattern over days."
+  },
+  {
+   "id": "T4-F02",
+   "objective": "UI",
+   "front": "New file versus changed file: default delay",
+   "back": "New: 300 s (`refresh_interval`). Changed: 30 s (`min_file_process_interval`)."
+  },
+  {
+   "id": "T4-F03",
+   "objective": "UI",
+   "front": "What does deleting a Dag in the UI remove?",
+   "back": "Only metadata. The file stays and the Dag comes back after the next parse."
+  },
+  {
+   "id": "T4-F04",
+   "objective": "UI",
+   "front": "State of a new Dag",
+   "back": "Paused (`dags_are_paused_at_creation = True`)."
+  },
+  {
+   "id": "T4-F05",
+   "objective": "UI",
+   "front": "Clear versus mark success",
+   "back": "Clear runs the task again. Mark success changes the state without running code."
+  },
+  {
+   "id": "T4-F06",
+   "objective": "CLI",
+   "front": "Replacements: `db init`, `webserver`, `dags backfill`",
+   "back": "`db migrate`, `api-server`, `backfill create`"
+  },
+  {
+   "id": "T4-F07",
+   "objective": "CLI",
+   "front": "`airflow tasks test`",
+   "back": "Runs one task, ignores dependencies, needs no scheduler. Upstream XComs that do not exist return `None`."
+  },
+  {
+   "id": "T4-F08",
+   "objective": "CLI",
+   "front": "`airflow dags test`",
+   "back": "Runs one whole Dag run locally and respects dependencies."
+  },
+  {
+   "id": "T4-F09",
+   "objective": "CLI",
+   "front": "`db migrate` versus `db reset`",
+   "back": "`migrate` creates or upgrades and keeps data. `reset` deletes everything."
+  },
+  {
+   "id": "T4-F10",
+   "objective": "CLI",
+   "front": "What happened to `airflow users`?",
+   "back": "It is available only with the FAB provider. The Airflow 3 default is the Simple auth manager."
+  },
+  {
+   "id": "T4-F11",
+   "objective": "Debugging",
+   "front": "Dag is missing: five checks",
+   "back": "Import errors, right folder, `.airflowignore`, `@dag` function called, unique `dag_id`. Then wait up to 5 minutes."
+  },
+  {
+   "id": "T4-F12",
+   "objective": "Debugging",
+   "front": "Safe mode of the Dag parser",
+   "back": "A file is parsed only if it contains the words `airflow` and `dag`."
+  },
+  {
+   "id": "T4-F13",
+   "objective": "Debugging",
+   "front": "Default limits: `parallelism`, `max_active_tasks`, `max_active_runs`",
+   "back": "32 per scheduler, 16, 16"
+  }
+ ]
+}
