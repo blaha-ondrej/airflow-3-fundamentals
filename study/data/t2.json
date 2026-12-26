@@ -1,0 +1,582 @@
+{
+ "domain": "T2",
+ "title": "Dags, dependencies, operators and sensors",
+ "weight": 25,
+ "questions": [
+  {
+   "id": "T2-Q01",
+   "objective": "Defining Dags",
+   "type": "single",
+   "q": "Which parameter must always be provided to `DAG(...)`?",
+   "options": [
+    "`schedule`",
+    "`start_date`",
+    "`default_args`",
+    "`dag_id`"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "Only `dag_id` is mandatory. In Airflow 3 `schedule` and `start_date` default to `None` and `default_args` is empty. `start_date` becomes necessary only together with `catchup=True`.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+  },
+  {
+   "id": "T2-Q02",
+   "objective": "Defining Dags",
+   "type": "single",
+   "q": "The file below is in the Dags folder. What appears in Airflow?\n```python\nfrom airflow.sdk import dag, task\n\n@dag(schedule=\"@daily\")\ndef report():\n    @task\n    def build():\n        print(\"report\")\n\n    build()\n```",
+   "options": [
+    "The Dag `report` with one task",
+    "No Dag and no import error",
+    "An import error, because `dag_id` is missing",
+    "The Dag `report` without tasks"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "The decorated function is never called, so no Dag object exists and nothing is reported. After adding `report()` the Dag appears with one task. A missing `dag_id` is fine with the decorator: the function name is used.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+  },
+  {
+   "id": "T2-Q03",
+   "objective": "Defining Dags",
+   "type": "multi",
+   "q": "Which are valid ways to declare a Dag? (Select 3)",
+   "options": [
+    "`with DAG(dag_id=\"x\"):` and operators inside the block",
+    "`DAG(\"x\")` assigned to a variable, with `dag=` passed to operators",
+    "`airflow dags create x` in the CLI",
+    "The `@dag` decorator on a function that is then called",
+    "A new entry under Admin → Dags in the UI"
+   ],
+   "answer": [
+    0,
+    1,
+    3
+   ],
+   "explanation": "The context manager, the constructor and the decorator are the three documented ways. The CLI has no `dags create` command and the UI cannot create Dags, because Dags are code.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+  },
+  {
+   "id": "T2-Q04",
+   "objective": "Defining Dags",
+   "type": "single",
+   "q": "Why does this file fail to import in Airflow 3?\n```python\nfrom airflow.sdk import DAG\nfrom airflow.providers.standard.operators.empty import EmptyOperator\n\nwith DAG(dag_id=\"sales\", schedule_interval=\"@daily\"):\n    EmptyOperator(task_id=\"start\")\n```",
+   "options": [
+    "`start_date` is missing",
+    "`EmptyOperator` was removed",
+    "`schedule_interval` is no longer a parameter",
+    "A Dag must contain at least two tasks"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "`schedule_interval` was removed and raises `TypeError`; use `schedule`. `start_date` is optional, `EmptyOperator` lives in the standard provider, and one task is enough.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/installation/upgrading_to_airflow3.html"
+  },
+  {
+   "id": "T2-Q05",
+   "objective": "Defining Dags",
+   "type": "single",
+   "q": "How many `retries` do the tasks have?\n```python\nwith DAG(\"d\", default_args={\"retries\": 2}):\n    a = BashOperator(task_id=\"a\", bash_command=\"exit 1\")\n    b = BashOperator(task_id=\"b\", bash_command=\"exit 1\", retries=0)\n```",
+   "options": [
+    "a: 2, b: 2",
+    "a: 0, b: 0",
+    "a: 2, b: 0",
+    "The Dag fails to import because of the conflict"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "`default_args` supplies values for tasks that do not set them, and an explicit task argument wins. There is no conflict error, and the default is not ignored for `a`.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+  },
+  {
+   "id": "T2-Q06",
+   "objective": "Defining Dags",
+   "type": "single",
+   "q": "What is the purpose of `default_args`?",
+   "options": [
+    "Default arguments for every task in the Dag",
+    "Default values of the Dag's own parameters such as `schedule`",
+    "Default parameters of a manual trigger",
+    "Default Airflow configuration options"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The dictionary is passed to operators, for example `retries` or `owner`. Dag parameters are set on the Dag itself, trigger values come from `params` or the run configuration, and configuration lives in `airflow.cfg` or environment variables.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+  },
+  {
+   "id": "T2-Q07",
+   "objective": "Defining Dags",
+   "type": "single",
+   "q": "Which `dag_id` is invalid?",
+   "options": [
+    "`sales_daily`",
+    "`sales.daily-v2`",
+    "`SalesDaily2026`",
+    "`sales daily`"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "A `dag_id` may contain letters, digits, dashes, dots and underscores. A space raises `ValueError`; the other three follow the rule.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+  },
+  {
+   "id": "T2-Q08",
+   "objective": "Defining Dags",
+   "type": "single",
+   "q": "Which Dags are loaded from this file?\n```python\nfrom airflow.sdk import DAG\n\nfirst = DAG(\"first\")\n\ndef helper():\n    second = DAG(\"second\")\n\nhelper()\n```",
+   "options": [
+    "Only `first`",
+    "`first` and `second`",
+    "Only `second`",
+    "None"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "Airflow collects Dag objects from the top level of the module. `second` is a local variable that disappears after the call, while `first` is global.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+  },
+  {
+   "id": "T2-Q09",
+   "objective": "Dependencies",
+   "type": "single",
+   "q": "Which tasks run directly after `a` finishes?\n```python\na >> [b, c] >> d\n```",
+   "options": [
+    "`b`, `c` and `d` at the same time",
+    "`b` and `c`, which may run in parallel",
+    "Only `b`, then `c`, then `d`",
+    "Only `d`"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "The list creates a fan-out to `b` and `c`; `d` waits for both. The list does not order `b` before `c`, and `d` is not a direct downstream of `a`.",
+   "source": "https://www.astronomer.io/docs/learn/managing-dependencies"
+  },
+  {
+   "id": "T2-Q10",
+   "objective": "Dependencies",
+   "type": "multi",
+   "q": "Which lines express the same dependency as `extract >> load`? (Select 3)",
+   "options": [
+    "`load << extract`",
+    "`load >> extract`",
+    "`extract.set_downstream(load)`",
+    "`extract.set_upstream(load)`",
+    "`load.set_upstream(extract)`"
+   ],
+   "answer": [
+    0,
+    2,
+    4
+   ],
+   "explanation": "All three correct lines make `load` run after `extract`. `load >> extract` and `extract.set_upstream(load)` create the opposite order.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+  },
+  {
+   "id": "T2-Q11",
+   "objective": "Dependencies",
+   "type": "single",
+   "q": "What does this line do?\n```python\n[a, b] >> [c, d]\n```",
+   "options": [
+    "Connects `a` to `c` and `b` to `d`",
+    "Connects `a` and `b` to both `c` and `d`",
+    "Raises a `TypeError`",
+    "Creates no dependency and shows a warning"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "Both sides are plain Python lists, which do not support `>>`. Use `chain` for pairs and `cross_downstream` for all combinations.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+  },
+  {
+   "id": "T2-Q12",
+   "objective": "Dependencies",
+   "type": "single",
+   "q": "Which dependencies are created?\n```python\nchain(a, [b, c], [d, e], f)\n```",
+   "options": [
+    "b→d, b→e, c→d, c→e between the lists",
+    "b→d and c→e between the lists",
+    "None between the lists, only a and f are connected",
+    "b→c and d→e inside the lists"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "`chain` connects lists of equal length pairwise. All combinations would need `cross_downstream`. Lists are connected to their neighbours, and members of one list are never connected to each other.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+  },
+  {
+   "id": "T2-Q13",
+   "objective": "Dependencies",
+   "type": "single",
+   "q": "You need every task in `[a, b]` to be upstream of every task in `[x, y]`. What do you use?",
+   "options": [
+    "`cross_downstream([a, b], [x, y])`",
+    "`chain([a, b], [x, y])`",
+    "`[a, b] >> [x, y]`",
+    "`a >> b >> x >> y`"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "`cross_downstream` creates all four edges. `chain` would create only a→x and b→y, two lists with `>>` raise `TypeError`, and the last line builds a simple sequence.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+  },
+  {
+   "id": "T2-Q14",
+   "objective": "Dependencies",
+   "type": "single",
+   "q": "Which statement about this Dag is correct?\n```python\na >> [b, c]\nc >> d\n[b, d] >> e\n```",
+   "options": [
+    "`d` starts only after `b`",
+    "`e` starts after `b` and `d` succeed",
+    "`b` and `d` are both direct downstream tasks of `a`",
+    "`e` has three direct upstream tasks"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "`e` has the upstream tasks `b` and `d`. `d` depends only on `c`, so it does not wait for `b`, and it is only an indirect downstream of `a`.",
+   "source": "https://www.astronomer.io/docs/learn/managing-dependencies"
+  },
+  {
+   "id": "T2-Q15",
+   "objective": "Dependencies",
+   "type": "single",
+   "q": "What happens when Airflow parses this?\n```python\na >> b >> c\nc >> a\n```",
+   "options": [
+    "The tasks run in an endless loop",
+    "The last line is ignored",
+    "The Dag runs once and then stops",
+    "The Dag is reported as an import error because of a cycle"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "A Dag must be acyclic, so Airflow raises a cycle error while parsing. Nothing runs and no line is silently dropped.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+  },
+  {
+   "id": "T2-Q16",
+   "objective": "Trigger rules",
+   "type": "single",
+   "q": "`pick` chooses `full`. What happens to `join`?\n```python\npick() >> [full, delta] >> join\n```\n`pick` is a `@task.branch` task and `join` uses default settings.",
+   "options": [
+    "It runs after `full`",
+    "It is skipped",
+    "It fails",
+    "It waits forever for `delta`"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "`delta` is skipped, and with the default `all_success` a skipped upstream makes `join` skipped as well. To run it, set `none_failed_min_one_success`. A skip is not a failure and is a finished state, so nothing waits.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+  },
+  {
+   "id": "T2-Q17",
+   "objective": "Trigger rules",
+   "type": "single",
+   "q": "A cleanup task must run after its upstream tasks finish, whether they succeed or fail. Which trigger rule fits?",
+   "options": [
+    "`all_success`",
+    "`one_failed`",
+    "`all_done`",
+    "`none_skipped`"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "`all_done` waits until all upstream tasks finished in any state. `all_success` needs success, `one_failed` runs only after a failure and does not wait for the rest, and `none_skipped` is about skipped tasks.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+  },
+  {
+   "id": "T2-Q18",
+   "objective": "Operators",
+   "type": "single",
+   "q": "What is a **transfer operator** for?",
+   "options": [
+    "Moving a Dag between environments",
+    "Passing XComs between tasks",
+    "Moving data from a source system to a target system",
+    "Handing a running task to another worker"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "Transfer operators, for example S3 to Redshift, move data between two systems. Moving Dags is deployment, XComs are pushed and pulled, and running tasks are not handed over between workers.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/operators.html"
+  },
+  {
+   "id": "T2-Q19",
+   "objective": "Operators",
+   "type": "single",
+   "q": "What is wrong here?\n```python\ndef greet():\n    print(\"hello\")\n\nPythonOperator(task_id=\"greet\", python_callable=greet())\n```",
+   "options": [
+    "`python_callable` must be a string",
+    "The function is called during parsing instead of being passed",
+    "`PythonOperator` needs `op_args`",
+    "A function without a return value is not allowed"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "`greet()` runs while the file is parsed and its result `None` is passed. Write `python_callable=greet`. `op_args` is optional and a return value is not required.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/operators.html"
+  },
+  {
+   "id": "T2-Q20",
+   "objective": "Operators",
+   "type": "single",
+   "q": "Which import path does Airflow 3 recommend for `PythonOperator`?",
+   "options": [
+    "`airflow.operators.python_operator`",
+    "`airflow.contrib.operators.python`",
+    "`airflow.sdk.PythonOperator`",
+    "`airflow.providers.standard.operators.python`"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "The common operators moved to the standard provider. The `python_operator` module and `contrib` are gone, and `airflow.sdk` offers `task` and `DAG` but not `PythonOperator`.",
+   "source": "https://airflow.apache.org/docs/apache-airflow-providers-standard/stable/index.html"
+  },
+  {
+   "id": "T2-Q21",
+   "objective": "Operators",
+   "type": "single",
+   "q": "How do an operator and a task relate?",
+   "options": [
+    "An operator is a template, and a task is its use in a Dag",
+    "A task is a class and an operator is its running copy",
+    "They are different names for a Dag run",
+    "An operator groups several tasks into one node"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "Instantiating an operator in a Dag creates a task. The running copy is a task instance, a Dag run is an execution of the whole Dag, and grouping is the job of task groups.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/operators.html"
+  },
+  {
+   "id": "T2-Q22",
+   "objective": "Tasks",
+   "type": "single",
+   "q": "How many tasks does this Dag have?\n```python\nwith DAG(\"count\"):\n    start = EmptyOperator(task_id=\"start\")\n    end = EmptyOperator(task_id=\"end\")\n    for table in [\"a\", \"b\", \"c\"]:\n        start >> BashOperator(task_id=f\"load_{table}\", bash_command=\"echo\") >> end\n```",
+   "options": [
+    "3",
+    "4",
+    "5",
+    "9"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "One task per operator instance: `start`, `end` and three created by the loop. `start` and `end` are created once and only reused in the loop, so 9 is wrong; 3 and 4 forget one or both of them.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html"
+  },
+  {
+   "id": "T2-Q23",
+   "objective": "Tasks",
+   "type": "single",
+   "q": "How many tasks does the Dag have?\n```python\n@dag\ndef numbers():\n    @task\n    def add(x):\n        return x + 1\n\n    @task\n    def unused():\n        return 0\n\n    add(add(1))\n\nnumbers()\n```",
+   "options": [
+    "1",
+    "2",
+    "3",
+    "None, the nested call is invalid"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Every call of a decorated function creates a task: `add` and `add__1`. `unused` is defined but never called, so it is not a task. Nested calls are normal TaskFlow syntax.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/taskflow.html"
+  },
+  {
+   "id": "T2-Q24",
+   "objective": "Sensors",
+   "type": "single",
+   "q": "What is the default `timeout` of a sensor?",
+   "options": [
+    "60 seconds",
+    "1 hour",
+    "24 hours",
+    "7 days"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "The default is 604800 seconds, which is 7 days. 60 seconds is the default `poke_interval`; the other two values are not defaults.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/sensors.html"
+  },
+  {
+   "id": "T2-Q25",
+   "objective": "Sensors",
+   "type": "single",
+   "q": "A sensor checks for a file every 30 minutes and may wait all day. Which setting avoids blocking a worker slot?",
+   "options": [
+    "`mode=\"poke\"`",
+    "`mode=\"reschedule\"`",
+    "`soft_fail=True`",
+    "`retries=48`"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "In `reschedule` mode the task leaves the worker between checks. `poke` holds the slot for the whole day, `soft_fail` only changes the final state to skipped, and retries do not control waiting between checks.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/sensors.html"
+  },
+  {
+   "id": "T2-Q26",
+   "objective": "Sensors",
+   "type": "single",
+   "q": "A file normally arrives within a minute and the sensor checks every 5 seconds. Which mode is recommended?",
+   "options": [
+    "`poke`",
+    "`reschedule`",
+    "`async`",
+    "`queue`"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "For very short intervals `poke` avoids constantly restarting the task. `reschedule` has overhead at each check and suits intervals of minutes. The other two values do not exist and raise an error.",
+   "source": "https://www.astronomer.io/docs/learn/what-is-a-sensor"
+  },
+  {
+   "id": "T2-Q27",
+   "objective": "Sensors",
+   "type": "single",
+   "q": "What happens if the file never arrives?\n```python\nFileSensor(\n    task_id=\"wait\",\n    filepath=\"/data/in.csv\",\n    poke_interval=60,\n    timeout=600,\n    soft_fail=True,\n)\n```",
+   "options": [
+    "The task fails after about 10 minutes",
+    "The task waits for 7 days",
+    "The task is marked skipped after about 10 minutes",
+    "The task is marked success after about 10 minutes"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "`timeout` is 600 seconds, and `soft_fail=True` turns the timeout into a skip instead of a failure. Seven days is only the default, and a sensor never succeeds without its condition.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/sensors.html"
+  },
+  {
+   "id": "T2-Q28",
+   "objective": "Sensors",
+   "type": "multi",
+   "q": "All worker slots are taken by sensors waiting for files that other queued tasks should create. Which changes help? (Select 2)",
+   "options": [
+    "Use `mode=\"reschedule\"`",
+    "Raise `timeout` to 30 days",
+    "Use a deferrable version of the sensor",
+    "Lower `poke_interval` to 1 second"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "Both correct changes free the slots while waiting. A longer timeout makes the blockage last longer, and more frequent poking still holds the slot.",
+   "source": "https://www.astronomer.io/docs/learn/what-is-a-sensor"
+  }
+ ],
+ "flashcards": [
+  {
+   "id": "T2-F01",
+   "objective": "Defining Dags",
+   "front": "Only required Dag parameter",
+   "back": "`dag_id`. With `@dag` it defaults to the function name."
+  },
+  {
+   "id": "T2-F02",
+   "objective": "Defining Dags",
+   "front": "Three ways to define a Dag",
+   "back": "`with DAG(...)`, `DAG(...)` plus `dag=` in operators, and `@dag` on a function that is **called**."
+  },
+  {
+   "id": "T2-F03",
+   "objective": "Defining Dags",
+   "front": "`@dag` function is not called: what do you see?",
+   "back": "Nothing. No Dag and no import error."
+  },
+  {
+   "id": "T2-F04",
+   "objective": "Defining Dags",
+   "front": "`default_args` versus arguments on the task",
+   "back": "The argument on the task wins."
+  },
+  {
+   "id": "T2-F05",
+   "objective": "Dependencies",
+   "front": "`chain` versus `cross_downstream`",
+   "back": "`chain([a,b],[c,d])`: a→c, b→d. `cross_downstream([a,b],[c,d])`: all four combinations."
+  },
+  {
+   "id": "T2-F06",
+   "objective": "Dependencies",
+   "front": "`[a, b] >> [c, d]`",
+   "back": "`TypeError`. A list may be on one side only."
+  },
+  {
+   "id": "T2-F07",
+   "objective": "Trigger rules",
+   "front": "Default trigger rule",
+   "back": "`all_success`: all direct upstream tasks succeeded."
+  },
+  {
+   "id": "T2-F08",
+   "objective": "Trigger rules",
+   "front": "Trigger rule for a join after branching",
+   "back": "`none_failed_min_one_success`. With the default the join is skipped."
+  },
+  {
+   "id": "T2-F09",
+   "objective": "Trigger rules",
+   "front": "`all_done` versus `always`",
+   "back": "`all_done` waits until all upstream tasks finish. `always` does not wait for upstream at all."
+  },
+  {
+   "id": "T2-F10",
+   "objective": "Operators",
+   "front": "Three kinds of operators",
+   "back": "Action (does something), transfer (moves data between systems), sensor (waits for a condition)."
+  },
+  {
+   "id": "T2-F11",
+   "objective": "Operators",
+   "front": "TaskFlow equivalent of `PythonOperator`",
+   "back": "`@task`. It also creates dependencies and XComs from function calls."
+  },
+  {
+   "id": "T2-F12",
+   "objective": "Sensors",
+   "front": "Sensor defaults: mode, poke_interval, timeout, soft_fail",
+   "back": "`poke`, 60 s, 604800 s (7 days), `False`"
+  },
+  {
+   "id": "T2-F13",
+   "objective": "Sensors",
+   "front": "`poke` versus `reschedule`",
+   "back": "`poke` holds the worker slot; for short intervals. `reschedule` frees it between checks; for intervals of minutes. Rule of thumb: about 5 minutes."
+  },
+  {
+   "id": "T2-F14",
+   "objective": "Sensors",
+   "front": "Sensor `timeout` versus `execution_timeout`",
+   "back": "`timeout`: total waiting time from the first check, fails without a retry. `execution_timeout`: one execution on the worker, can be retried."
+  },
+  {
+   "id": "T2-F15",
+   "objective": "Tasks",
+   "front": "How do you count tasks in code?",
+   "back": "Operator instances plus **calls** of `@task` functions. A loop multiplies. Functions that are not called and task groups do not count."
+  }
+ ]
+}

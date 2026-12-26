@@ -1,0 +1,453 @@
+{
+ "domain": "T1",
+ "title": "Use cases, architecture and task lifecycle",
+ "weight": 18,
+ "questions": [
+  {
+   "id": "T1-Q01",
+   "objective": "Use cases",
+   "type": "single",
+   "q": "A company wants to load sales files into a warehouse every night, transform them in order and retry failed steps. How well does Airflow fit?",
+   "options": [
+    "Well: these are finite, scheduled steps with dependencies",
+    "Badly: Airflow cannot call external systems",
+    "Badly: Airflow only runs jobs that are started by hand",
+    "Well, but only if the files are processed as a continuous stream"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "Scheduled batch steps with dependencies and retries are the core use case. Airflow calls external systems through operators and hooks, it schedules runs itself, and it is a batch orchestrator, so a stream is neither needed nor a good fit.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/index.html"
+  },
+  {
+   "id": "T1-Q02",
+   "objective": "Use cases",
+   "type": "single",
+   "q": "Which requirement is a **poor** fit for Airflow?",
+   "options": [
+    "Retraining a model every Sunday",
+    "React to each card payment within 50 milliseconds",
+    "Running dbt after two source tables are refreshed",
+    "Creating a cluster, running a job and deleting the cluster"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Starting a task takes seconds, so per-event millisecond reactions belong to a streaming engine. The other three are finite workflows with a schedule, a data dependency or ordered steps.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/index.html"
+  },
+  {
+   "id": "T1-Q03",
+   "objective": "Use cases",
+   "type": "single",
+   "q": "A Dag must aggregate 5 TB of data. What is the recommended design?",
+   "options": [
+    "Load the data into pandas inside a `@task`",
+    "Split the data into XComs and merge them in a final task",
+    "Let a task submit the job to Spark or the warehouse and wait for it",
+    "Store the data in an Airflow Variable and read it in parallel"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "Airflow should orchestrate and a compute engine should process. pandas would exhaust worker memory; XComs and Variables live in the metadata database and are meant for small values.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html"
+  },
+  {
+   "id": "T1-Q04",
+   "objective": "Use cases",
+   "type": "single",
+   "q": "How are Airflow workflows defined?",
+   "options": [
+    "As Python code",
+    "As drag-and-drop diagrams saved in the UI",
+    "As SQL scripts in the metadata database",
+    "As cron entries on the worker machines"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "Dags are Python code, which gives versioning, testing and dynamic generation. The UI monitors and triggers but does not design Dags, SQL is not a Dag language, and cron syntax is only used for the schedule value.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/index.html"
+  },
+  {
+   "id": "T1-Q05",
+   "objective": "Components",
+   "type": "single",
+   "q": "Which component decides that a task instance is ready to run and submits it for execution?",
+   "options": [
+    "API server",
+    "Scheduler",
+    "Triggerer",
+    "Dag processor"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "The scheduler checks schedules and dependencies and hands ready tasks to its executor. The API server serves the UI and APIs, the triggerer watches deferred tasks, and the Dag processor only parses files.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html"
+  },
+  {
+   "id": "T1-Q06",
+   "objective": "Components",
+   "type": "single",
+   "q": "What does the **executor** determine?",
+   "options": [
+    "When a Dag run is created",
+    "Which user may trigger a Dag",
+    "How and where tasks are run",
+    "How often Dag files are parsed"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "The executor is the mechanism for running tasks, for example local processes, Celery workers or Kubernetes pods. Creating runs is scheduling, user rights belong to the auth manager, and parsing belongs to the Dag processor.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html"
+  },
+  {
+   "id": "T1-Q07",
+   "objective": "Components",
+   "type": "single",
+   "q": "Where does the executor run?",
+   "options": [
+    "Inside the scheduler process",
+    "In the browser of the user",
+    "In the metadata database",
+    "As a mandatory separate service next to the scheduler"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The executor is a configuration property of the scheduler and runs within it. It may use external workers, but the executor itself is not a separate mandatory service, and it is not part of the database or the UI.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html"
+  },
+  {
+   "id": "T1-Q08",
+   "objective": "Components",
+   "type": "single",
+   "q": "Which component is **optional** in a minimal Airflow 3 installation?",
+   "options": [
+    "Metadata database",
+    "Dag processor",
+    "API server",
+    "Triggerer"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "The triggerer is needed only when tasks are deferred. The database, the Dag processor and the API server are always required in Airflow 3.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html"
+  },
+  {
+   "id": "T1-Q09",
+   "objective": "Components",
+   "type": "single",
+   "q": "How does a running task in Airflow 3 report its state and read Variables?",
+   "options": [
+    "It writes directly to the metadata database",
+    "It communicates with the API server",
+    "It edits the serialized Dag",
+    "It sends a message to the Dag processor"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Airflow 3 introduced the Execution API: workers talk to the API server and have no direct database access. Direct access was the Airflow 2 design. The serialized Dag and the Dag processor are about parsing, not about task state.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html"
+  },
+  {
+   "id": "T1-Q10",
+   "objective": "Components",
+   "type": "multi",
+   "q": "Which statements about the Airflow 3 architecture are correct? (Select 2)",
+   "options": [
+    "The Dag processor parses Dag files and stores serialized Dags",
+    "The scheduler parses every Dag file itself before each run",
+    "The API server serves the UI",
+    "The webserver is started with `airflow webserver`",
+    "Workers need a direct connection to the metadata database"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "The Dag processor is a separate mandatory process and the API server hosts the UI together with the APIs. Parsing in the scheduler, the `webserver` command and direct database access by workers all belong to Airflow 2.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html"
+  },
+  {
+   "id": "T1-Q11",
+   "objective": "Components",
+   "type": "single",
+   "q": "Which information is stored in the metadata database?",
+   "options": [
+    "Task logs of all runs in every deployment",
+    "State of Dag runs and task instances",
+    "The rows processed by the pipelines",
+    "The Python packages of the providers"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "The database holds state, serialized Dags, connections, variables and XComs. Logs are files or remote objects, business data stays in your systems, and packages are installed in the Python environment.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html"
+  },
+  {
+   "id": "T1-Q12",
+   "objective": "Executors",
+   "type": "single",
+   "q": "Which executor does Airflow 3 use when you configure nothing?",
+   "options": [
+    "SequentialExecutor",
+    "CeleryExecutor",
+    "LocalExecutor",
+    "KubernetesExecutor"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "`[core] executor` defaults to `LocalExecutor`. SequentialExecutor was removed in Airflow 3; the Celery and Kubernetes executors must be configured and need a provider and infrastructure.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/installation/upgrading_to_airflow3.html"
+  },
+  {
+   "id": "T1-Q13",
+   "objective": "Executors",
+   "type": "single",
+   "q": "A team wants every task in its own isolated container with its own memory limit, and accepts slower startup. Which executor fits?",
+   "options": [
+    "KubernetesExecutor",
+    "LocalExecutor",
+    "SequentialExecutor",
+    "CeleryExecutor with one worker"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "KubernetesExecutor starts one pod per task, so isolation and resources are set per task at the cost of pod startup. LocalExecutor and a Celery worker share one environment between tasks, and SequentialExecutor no longer exists.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html"
+  },
+  {
+   "id": "T1-Q14",
+   "objective": "Task lifecycle",
+   "type": "single",
+   "q": "What is the usual order of states for a successful task?",
+   "options": [
+    "queued → none → running → success",
+    "none → scheduled → queued → running → success",
+    "scheduled → running → queued → success",
+    "none → running → scheduled → success"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "First the dependencies are met (scheduled), then the executor gets the task (queued), then a worker runs it. The other sequences put a waiting state after running or start with queued.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html"
+  },
+  {
+   "id": "T1-Q15",
+   "objective": "Task lifecycle",
+   "type": "single",
+   "q": "A task has stayed in `queued` for an hour. What does this state tell you?",
+   "options": [
+    "An upstream task failed",
+    "Its dependencies are not met yet",
+    "It was handed to the executor and waits for a worker",
+    "It is waiting for `retry_delay` to pass"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "`queued` means assigned to the executor and waiting for a worker, so check worker capacity. An upstream failure gives `upstream_failed`, unmet dependencies give `none`, and a retry wait is `up_for_retry`.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html"
+  },
+  {
+   "id": "T1-Q16",
+   "objective": "Task lifecycle",
+   "type": "single",
+   "q": "Task `load` is in state `upstream_failed`. What happened?",
+   "options": [
+    "`load` started and raised an exception",
+    "`load` was skipped by a branch",
+    "`load` ran out of retries",
+    "`load` never ran, because a required upstream task failed"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "With the default trigger rule a failed upstream stops the task from running. An exception in the task itself ends in `failed` or `up_for_retry`, and branching gives `skipped`.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html"
+  },
+  {
+   "id": "T1-Q17",
+   "objective": "Task lifecycle",
+   "type": "single",
+   "q": "A task has `retries=3` and fails every time. How many times is it executed in total?",
+   "options": [
+    "1",
+    "3",
+    "4",
+    "It runs until the Dag is paused"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "One original attempt plus three retries makes four. Three would ignore the first attempt, one would be `retries=0`, and retries are always limited.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html"
+  },
+  {
+   "id": "T1-Q18",
+   "objective": "Task lifecycle",
+   "type": "single",
+   "q": "What is the state of the Dag run after `extract` fails?\n```python\n@dag(schedule=None)\ndef pipeline():\n    @task\n    def extract():\n        raise ValueError(\"no data\")\n\n    @task(trigger_rule=\"all_done\")\n    def cleanup():\n        print(\"done\")\n\n    extract() >> cleanup()\n```",
+   "options": [
+    "success",
+    "failed",
+    "skipped",
+    "upstream_failed"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The run state comes from the leaf tasks. `cleanup` is the only leaf and succeeds because of `all_done`, so the run is a success although `extract` failed. A failed or upstream_failed leaf would be required for a failed run, and `skipped` is not a Dag run state.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html"
+  },
+  {
+   "id": "T1-Q19",
+   "objective": "Task lifecycle",
+   "type": "multi",
+   "q": "Which states do **not** occupy a worker slot? (Select 2)",
+   "options": [
+    "`up_for_reschedule`",
+    "`running` in a sensor with `mode='poke'`",
+    "`deferred`",
+    "`running` in a `BashOperator` that sleeps"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "Between checks a rescheduled sensor is released, and a deferred task waits in the triggerer. Any `running` task holds its slot, even if it only sleeps or pokes.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/deferring.html"
+  },
+  {
+   "id": "T1-Q20",
+   "objective": "Concepts",
+   "type": "single",
+   "q": "What is an Airflow **provider**?",
+   "options": [
+    "A user who may trigger Dags",
+    "A cloud company that hosts Airflow",
+    "A process that supplies workers with tasks",
+    "An installable package with operators, hooks and sensors"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "Provider packages extend Airflow for a system such as Snowflake or AWS, including connection types. They are not people, hosting companies or processes.",
+   "source": "https://airflow.apache.org/docs/apache-airflow-providers/index.html"
+  },
+  {
+   "id": "T1-Q21",
+   "objective": "Concepts",
+   "type": "single",
+   "q": "What is the default time zone of Airflow?",
+   "options": [
+    "The time zone of the browser",
+    "UTC",
+    "The time zone of the server",
+    "US Eastern Time"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "`[core] default_timezone` is `utc`, and dates are stored in UTC. The UI can display another zone, but this does not change scheduling. The server's local zone and US Eastern Time are not used by default.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/timezone.html"
+  }
+ ],
+ "flashcards": [
+  {
+   "id": "T1-F01",
+   "objective": "Components",
+   "front": "Scheduler: what does it do?",
+   "back": "Creates Dag runs, checks dependencies and submits ready task instances to the executor."
+  },
+  {
+   "id": "T1-F02",
+   "objective": "Components",
+   "front": "Executor: what does it decide, and where does it run?",
+   "back": "**How and where** tasks run. It runs inside the scheduler process."
+  },
+  {
+   "id": "T1-F03",
+   "objective": "Components",
+   "front": "Worker",
+   "back": "Executes the task instance. In Airflow 3 it talks to the API server, not to the metadata database."
+  },
+  {
+   "id": "T1-F04",
+   "objective": "Components",
+   "front": "Dag processor",
+   "back": "Parses Dag files from the Dag bundles and stores serialized Dags in the metadata database. Mandatory separate process in Airflow 3."
+  },
+  {
+   "id": "T1-F05",
+   "objective": "Components",
+   "front": "API server",
+   "back": "Serves the UI, the REST API and the Execution API. Replaces the Airflow 2 webserver. Start: `airflow api-server`."
+  },
+  {
+   "id": "T1-F06",
+   "objective": "Components",
+   "front": "When do you need a triggerer?",
+   "back": "Only for deferrable operators. It watches many waiting tasks in one async process."
+  },
+  {
+   "id": "T1-F07",
+   "objective": "Executors",
+   "front": "Default executor in Airflow 3, and what happened to SequentialExecutor?",
+   "back": "`LocalExecutor`. SequentialExecutor was removed."
+  },
+  {
+   "id": "T1-F08",
+   "objective": "Task lifecycle",
+   "front": "Happy path of a task instance",
+   "back": "none → scheduled → queued → running → success"
+  },
+  {
+   "id": "T1-F09",
+   "objective": "Task lifecycle",
+   "front": "`scheduled` versus `queued`",
+   "back": "`scheduled`: dependencies are met. `queued`: handed to the executor, waiting for a worker."
+  },
+  {
+   "id": "T1-F10",
+   "objective": "Task lifecycle",
+   "front": "`failed` versus `upstream_failed`",
+   "back": "`failed`: the task ran and has no retries left. `upstream_failed`: it never ran."
+  },
+  {
+   "id": "T1-F11",
+   "objective": "Task lifecycle",
+   "front": "How is the state of a Dag run decided?",
+   "back": "By the **leaf** tasks: success if all are success or skipped, failed if any is failed or upstream_failed."
+  },
+  {
+   "id": "T1-F12",
+   "objective": "Task lifecycle",
+   "front": "Default `retries` and `retry_delay`",
+   "back": "`retries=0`, `retry_delay` = 5 minutes. `retries=2` means up to 3 attempts."
+  },
+  {
+   "id": "T1-F13",
+   "objective": "Use cases",
+   "front": "When is Airflow the wrong tool?",
+   "back": "Real-time streaming, low-latency requests, heavy data processing inside the worker, workflows without code."
+  },
+  {
+   "id": "T1-F14",
+   "objective": "Concepts",
+   "front": "Dag, Dag run, task, task instance",
+   "back": "Dag = definition. Dag run = one execution of it. Task = node in the Dag. Task instance = a task in one Dag run."
+  }
+ ]
+}

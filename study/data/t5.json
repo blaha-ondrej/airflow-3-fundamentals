@@ -1,0 +1,445 @@
+{
+ "domain": "T5",
+ "title": "XCom, variables, connections and best practices",
+ "weight": 16,
+ "questions": [
+  {
+   "id": "T5-Q01",
+   "objective": "XCom",
+   "type": "single",
+   "q": "What are XComs intended for?",
+   "options": [
+    "Sharing large datasets between Dags",
+    "Passing small pieces of data between tasks",
+    "Storing passwords",
+    "Connecting Airflow to other databases"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "XCom means cross-communication and is made for small values such as IDs or paths. Large data belongs in object storage, and passwords and database access belong in Connections.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/xcoms.html"
+  },
+  {
+   "id": "T5-Q02",
+   "objective": "XCom",
+   "type": "single",
+   "q": "Where are XComs stored by default?",
+   "options": [
+    "In the metadata database",
+    "In the memory of the worker",
+    "In the Dag file",
+    "In the task logs"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The default backend writes to the metadata database. Worker memory is lost after the task, a Dag file is code, and logs are not a data store. Another location needs a custom XCom backend.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/xcoms.html"
+  },
+  {
+   "id": "T5-Q03",
+   "objective": "XCom",
+   "type": "single",
+   "q": "What does `second` print in Airflow 3?\n```python\n@task\ndef first(ti=None):\n    ti.xcom_push(key=\"n\", value=7)\n\n@task\ndef second(ti=None):\n    print(ti.xcom_pull(key=\"n\"))\n\nfirst() >> second()\n```",
+   "options": [
+    "`7`",
+    "`None`",
+    "It raises a `KeyError`",
+    "`{'n': 7}`"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Without `task_ids` Airflow 3 looks only at XComs of the current task, and `second` pushed nothing. Use `task_ids=\"first\"` to get 7. Airflow 2 would have found the value. A missing XCom does not raise an error.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/installation/upgrading_to_airflow3.html"
+  },
+  {
+   "id": "T5-Q04",
+   "objective": "XCom",
+   "type": "single",
+   "q": "Under which key is the return value of a `@task` function stored?",
+   "options": [
+    "The name of the function",
+    "`result`",
+    "`return_value`",
+    "`xcom_0`"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "The implicit key is `return_value`, and `xcom_pull` uses it by default. The function name is the `task_id`, and the other names have no special meaning.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/xcoms.html"
+  },
+  {
+   "id": "T5-Q05",
+   "objective": "XCom",
+   "type": "single",
+   "q": "A task produces a 3 GB file for the next task. What is the best solution?",
+   "options": [
+    "Return the file content",
+    "Save the file in `/tmp` and return its name",
+    "Write it to object storage and return the path",
+    "Store it in an Airflow Variable"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "The path is small and both tasks can reach object storage. The content is too large for the database, whether as XCom or as Variable, and `/tmp` may be on a different worker.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html"
+  },
+  {
+   "id": "T5-Q06",
+   "objective": "XCom",
+   "type": "multi",
+   "q": "Which return values of a `@task` work with the default XCom backend? (Select 2)",
+   "options": [
+    "`{\"rows\": 10}`",
+    "An open database connection",
+    "`[\"a\", \"b\"]`",
+    "An instance of a plain custom class"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "XCom values must be serializable, which holds for dictionaries and lists of simple values. A connection object and an instance of an ordinary class cannot be serialized and raise an error.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/xcoms.html"
+  },
+  {
+   "id": "T5-Q07",
+   "objective": "Variables",
+   "type": "single",
+   "q": "A Variable `cfg` contains `{\"country\": \"CZ\"}`. What is the type of `x`?\n```python\nx = Variable.get(\"cfg\")\n```",
+   "options": [
+    "`dict`",
+    "`str`",
+    "`list`",
+    "`Variable`"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Variables are stored as strings. A dictionary is returned only with `deserialize_json=True`. The method returns the value, not a Variable object.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/variables.html"
+  },
+  {
+   "id": "T5-Q08",
+   "objective": "Variables",
+   "type": "multi",
+   "q": "Which Variable names lead to a masked value in the UI? (Select 2)",
+   "options": [
+    "`slack_token`",
+    "`db_url`",
+    "`partner_api_key`",
+    "`region`",
+    "`max_rows`"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "Masking depends on keywords in the name, for example `token` and `api_key`. `db_url` contains no keyword even if its value holds a password, and the last two are ordinary names.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/security/secrets/mask-sensitive-values.html"
+  },
+  {
+   "id": "T5-Q09",
+   "objective": "Variables",
+   "type": "single",
+   "q": "`AIRFLOW_VAR_REGION=eu` is set in the environment. What is true?",
+   "options": [
+    "Tasks cannot read it",
+    "`Variable.get(\"region\")` returns `eu`, but the UI does not list it",
+    "The UI lists it as read-only",
+    "It is copied to the metadata database at startup"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Environment variables are looked up at runtime and are never copied to the database, which is what the UI shows. Tasks can read them normally.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/howto/variable.html"
+  },
+  {
+   "id": "T5-Q10",
+   "objective": "Variables",
+   "type": "single",
+   "q": "Why should you avoid `Variable.get()` at the top level of a Dag file?",
+   "options": [
+    "It is a syntax error",
+    "It runs every time the file is parsed",
+    "It deletes the Variable after reading",
+    "It works only in the `@dag` function"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Top-level code runs at every parse and causes constant lookups. Use it inside a task or as `{{ var.value.name }}`. It is legal code and does not change the Variable.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html"
+  },
+  {
+   "id": "T5-Q11",
+   "objective": "Variables",
+   "type": "single",
+   "q": "Which template returns the `country` field from the JSON Variable `cfg`?",
+   "options": [
+    "`{{ var.json.cfg.country }}`",
+    "`{{ var.value.cfg.country }}`",
+    "`{{ cfg.country }}`",
+    "`{{ variable('cfg')['country'] }}`"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "`var.json` parses the value. `var.value` returns a plain string without fields, and the other two names do not exist in the template context.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/templates-ref.html"
+  },
+  {
+   "id": "T5-Q12",
+   "objective": "Connections",
+   "type": "single",
+   "q": "What is the connection ID?\n```text\nAIRFLOW_CONN_SALES_DB=postgres://etl:pw@warehouse:5432/finance\n```",
+   "options": [
+    "`postgres`",
+    "`warehouse`",
+    "`finance`",
+    "`sales_db`"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "The ID is the part after `AIRFLOW_CONN_` in lower case. `postgres` is the type, `warehouse` the host and `finance` the schema.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/howto/connection.html"
+  },
+  {
+   "id": "T5-Q13",
+   "objective": "Connections",
+   "type": "single",
+   "q": "Which environment variable name defines a connection with the ID `my_api`?",
+   "options": [
+    "`AIRFLOW__CONN__MY_API`",
+    "`AIRFLOW_CONN_MY_API`",
+    "`AIRFLOW_CONNECTION_MY_API`",
+    "`MY_API_CONN`"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "The prefix is `AIRFLOW_CONN_` with single underscores. Double underscores are used for configuration options such as `AIRFLOW__CORE__PARALLELISM`. The other names are ignored.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/howto/connection.html"
+  },
+  {
+   "id": "T5-Q14",
+   "objective": "Connections",
+   "type": "multi",
+   "q": "Which ways of creating a connection make it visible under Admin → Connections? (Select 2)",
+   "options": [
+    "`airflow connections add`",
+    "An `AIRFLOW_CONN_...` variable in `.env`",
+    "The form in the UI",
+    "A secrets backend"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "The UI lists connections from the metadata database, where the CLI and the form store them. Environment variables and secrets backends are read at runtime and are not listed.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/howto/connection.html"
+  },
+  {
+   "id": "T5-Q15",
+   "objective": "Connections",
+   "type": "single",
+   "q": "The password in a connection URI contains `@`. How do you write it?",
+   "options": [
+    "Put the password in double quotes inside the URI",
+    "Write `@@`",
+    "Write `%40`",
+    "It is impossible, change the password"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "Special characters in a URI must be URL-encoded. Quotes or doubling are not URI syntax. The JSON format is an alternative without encoding.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/howto/connection.html"
+  },
+  {
+   "id": "T5-Q16",
+   "objective": "Connections",
+   "type": "single",
+   "q": "The connection `dwh` exists in the metadata database and as `AIRFLOW_CONN_DWH`. No secrets backend is configured. Which one does a task use?",
+   "options": [
+    "The environment variable",
+    "The entry in the database",
+    "Both, merged field by field",
+    "None, the task fails because of a conflict"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "Environment variables are searched before the database and the first match wins. Airflow does not merge definitions and does not treat this as a conflict.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/security/secrets/secrets-backend/index.html"
+  },
+  {
+   "id": "T5-Q17",
+   "objective": "Providers",
+   "type": "single",
+   "q": "What is a **hook**?",
+   "options": [
+    "A function called when a Dag fails",
+    "A sensor with a short interval",
+    "A trigger rule",
+    "A reusable interface to an external system"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "Hooks wrap the client of a system and read an Airflow connection; operators use them. A function called after a failure is a callback, and the other two are different concepts.",
+   "source": "https://airflow.apache.org/docs/apache-airflow-providers/index.html"
+  },
+  {
+   "id": "T5-Q18",
+   "objective": "Best practices",
+   "type": "single",
+   "q": "A daily task is repeated for the same date. Which implementation is idempotent?",
+   "options": [
+    "`INSERT INTO t SELECT ...` for the date",
+    "Delete the rows of the date, then insert them again",
+    "Append the rows to one file",
+    "Insert the rows with `now()` as the load date"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Delete and insert gives the same result after each repetition. A plain insert and an append create duplicates, and `now()` gives a different result each time.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html"
+  },
+  {
+   "id": "T5-Q19",
+   "objective": "Best practices",
+   "type": "single",
+   "q": "What is the main problem?\n```python\nimport requests\nfrom airflow.sdk import dag, task\n\nrates = requests.get(\"https://example.com/rates\").json()\n\n@dag(schedule=\"@daily\")\ndef convert():\n    @task\n    def use():\n        print(rates)\n    use()\n\nconvert()\n```",
+   "options": [
+    "`requests` cannot be used in Airflow",
+    "The API is called at every parse of the file",
+    "`use` needs a return value",
+    "The task cannot read variables of the module"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Code outside tasks runs whenever the file is parsed, which slows parsing and loads the API. Move the call into the task. `requests` is allowed, a return value is optional, and module variables are readable.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html"
+  },
+  {
+   "id": "T5-Q20",
+   "objective": "Best practices",
+   "type": "multi",
+   "q": "Which practices are recommended? (Select 2)",
+   "options": [
+    "Set `retries` for tasks that call external systems",
+    "Put extract, transform and load into one large task",
+    "Store credentials in Connections",
+    "Use the current time to select the data of a run",
+    "Exchange files between tasks through the local disk"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "Retries handle temporary errors, and Connections keep secrets out of code. One large task repeats everything after a failure, the current time breaks reruns, and tasks may run on machines with different disks.",
+   "source": "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html"
+  }
+ ],
+ "flashcards": [
+  {
+   "id": "T5-F01",
+   "objective": "XCom",
+   "front": "Default location and purpose of XComs",
+   "back": "Metadata database. Small data between tasks: IDs, paths, counts."
+  },
+  {
+   "id": "T5-F02",
+   "objective": "XCom",
+   "front": "`xcom_pull(key=\"x\")` without `task_ids` in Airflow 3",
+   "back": "Searches only the **current task**, so another task's value gives `None`."
+  },
+  {
+   "id": "T5-F03",
+   "objective": "XCom",
+   "front": "Default XCom key",
+   "back": "`return_value`"
+  },
+  {
+   "id": "T5-F04",
+   "objective": "XCom",
+   "front": "How do you pass large data?",
+   "back": "Save it in object storage and pass the path, or use an object storage XCom backend."
+  },
+  {
+   "id": "T5-F05",
+   "objective": "Variables",
+   "front": "Read a JSON Variable as a dict",
+   "back": "`Variable.get(\"cfg\", deserialize_json=True)`"
+  },
+  {
+   "id": "T5-F06",
+   "objective": "Variables",
+   "front": "Default value for a missing Variable in `airflow.sdk`",
+   "back": "`Variable.get(\"x\", default=...)`. `default_var` was the Airflow 2 name. Without a default it raises an error."
+  },
+  {
+   "id": "T5-F07",
+   "objective": "Variables",
+   "front": "When is a Variable masked?",
+   "back": "When its **name** contains a keyword such as `password`, `secret`, `token`, `api_key`."
+  },
+  {
+   "id": "T5-F08",
+   "objective": "Variables",
+   "front": "Variable from an environment variable",
+   "back": "`AIRFLOW_VAR_REGION=eu` → `region`. Works in tasks, not listed in the UI."
+  },
+  {
+   "id": "T5-F09",
+   "objective": "Connections",
+   "front": "Structure of a connection URI",
+   "back": "`type://login:password@host:port/schema?extra=value`"
+  },
+  {
+   "id": "T5-F10",
+   "objective": "Connections",
+   "front": "`AIRFLOW_CONN_X` versus `AIRFLOW__CORE__X`",
+   "back": "Single underscores: connection. Double underscores: configuration `[core] x`."
+  },
+  {
+   "id": "T5-F11",
+   "objective": "Connections",
+   "front": "Lookup order for connections and variables",
+   "back": "1. Secrets backend, 2. environment variables, 3. metadata database"
+  },
+  {
+   "id": "T5-F12",
+   "objective": "Connections",
+   "front": "How are connection passwords stored in the database?",
+   "back": "Encrypted with Fernet."
+  },
+  {
+   "id": "T5-F13",
+   "objective": "Providers",
+   "front": "Provider, hook, operator",
+   "back": "Provider = package. Hook = client of a system. Operator = task template that uses the hook."
+  },
+  {
+   "id": "T5-F14",
+   "objective": "Best practices",
+   "front": "Idempotent task",
+   "back": "The same input gives the same result after every repetition. Use upsert or delete and insert, not plain insert."
+  },
+  {
+   "id": "T5-F15",
+   "objective": "Best practices",
+   "front": "Why no heavy top-level code?",
+   "back": "It runs at every parse of the file (every 30 s by default), not only when the Dag runs."
+  }
+ ]
+}
